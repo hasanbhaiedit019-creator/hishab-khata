@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a5f">
+<title>হিসাব খাতা</title>
+<style>
+:root{--ink:#1f3a5f;--bg:#e9eef4;--paper:#fff;--line:#d5dde8;--tx:#16202c;--mu:#5d6b7c;--in:#17794a;--out:#b3261e;--warn:#9a5b00}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:system-ui,"Noto Sans Bengali","Kalpurush",Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:16px;line-height:1.45;padding-top:env(safe-area-inset-top);padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+header{background:var(--ink);color:#fff;padding:14px 12px 12px;position:sticky;top:0;z-index:5}
+header h1{font-size:15px;font-weight:600;opacity:.8;margin-bottom:6px}
+.mon{display:flex;align-items:center;justify-content:space-between}
+.mon b{font-size:22px}
+.mon button{width:44px;height:40px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:20px}
+main{padding:12px;max-width:640px;margin:0 auto}
+.card{background:var(--paper);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid var(--line)}
+.big{border-left:6px solid var(--ink)}
+.big small{color:var(--mu)}
+.big .v{font-size:34px;font-weight:700;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.grid div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 8px}
+.grid small,.row small,.t small{color:var(--mu);display:block;font-size:13px}
+.grid b{font-size:16px}
+h2{font-size:15px;margin:4px 2px 8px;color:var(--ink)}
+.in{color:var(--in)}.out{color:var(--out)}.warn{color:var(--warn)}
+.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border:0}
+.led{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.row:last-child{border:0}
+.row .d{width:42px;text-align:center;font-size:12px;color:var(--mu);border-right:2px solid #e5a3a0;padding-right:8px}
+.row .d b{display:block;font-size:18px;color:var(--tx)}
+.row .m{flex:1;min-width:0}
+.row .m span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .a{text-align:right}
+.row .a b{display:block}
+.open{background:#f3f6fa;font-weight:600}
+.t .top{display:flex;justify-content:space-between;gap:8px}
+.t .btns{display:flex;gap:8px;margin-top:10px}
+.btn{padding:10px 14px;border-radius:10px;background:var(--ink);color:#fff;font-weight:600}
+.btn.s{background:#e3e9f1;color:var(--ink)}
+.btn.r{background:#fbe4e2;color:var(--out)}
+.empty{text-align:center;color:var(--mu);padding:28px 12px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;padding:12px 4px;font-size:14px;color:var(--mu)}
+nav button.on{color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--ink)}
+.fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:var(--in);color:#fff;font-size:32px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:7}
+#modal{position:fixed;inset:0;background:rgba(10,20,35,.5);display:none;align-items:flex-end;z-index:20}
+#modal.on{display:flex}
+.sheet{background:#fff;width:100%;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.sheet h3{margin-bottom:10px}
+label{display:block;font-size:14px;color:var(--mu);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:11px;border:1px solid #b9c5d4;border-radius:10px;background:#fff;color:var(--tx)}
+textarea{min-height:90px}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:11px;border-radius:10px;background:#e3e9f1;font-weight:600}
+.seg button.on.i{background:var(--in);color:#fff}
+.seg button.on.o{background:var(--out);color:#fff}
+.acts{display:flex;gap:8px;margin-top:14px}
+.acts .btn{flex:1}
+</style>
+</head>
+<body>
+<header><h1>হিসাব খাতা</h1><div class="mon"><button onclick="mv(-1)" aria-label="আগের মাস">‹</button><b id="ml"></b><button onclick="mv(1)" aria-label="পরের মাস">›</button></div></header>
+<main id="v"></main>
+<button class="fab" onclick="form()" aria-label="নতুন এন্ট্রি">+</button>
+<nav id="nv"></nav>
+<div id="modal" onclick="if(event.target===this)closeM()"><div class="sheet" id="sh"></div></div>
+<script>
+const KEY='hishab_khata_v1';
+let S={tenants:[],tx:[]};
+try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('ডেটা সেভ করা যায়নি')}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>(Math.round(n*100)/100).toLocaleString('en-IN');
+const money=n=>'৳ '+num(n);
+const two=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())};
+const MN=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const CATS=['বিদ্যুৎ বিল','গ্যাস বিল','বাজার খরচ','পানি বিল','মেরামত','অন্যান্য খরচ'];
+const mi=ym=>{const p=ym.split('-');return +p[0]*12+ +p[1]-1};
+const shift=(ym,k)=>{const v=mi(ym)+k;return Math.floor(v/12)+'-'+two(v%12+1)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const sum=a=>a.reduce((s,x)=>s+x.amt,0);
+const tname=id=>{const t=S.tenants.find(t=>t.id===id);return t?t.name:'অন্যান্য জমা'};
+let cur=today().slice(0,7),tab='home';
+
+function ledger(){let b=0;return [...S.tx].sort((a,c)=>a.date.localeCompare(c.date)||a.id.localeCompare(c.id)).map(x=>{b+=x.type==='in'?x.amt:-x.amt;return Object.assign({},x,{bal:b})})}
+function tdue(t,ym){if(mi(ym)<mi(t.start))return 0;const n=mi(ym)-mi(t.start)+1;return t.rent*n-sum(S.tx.filter(x=>x.tid===t.id&&x.date.slice(0,7)<=ym))}
+function mv(k){cur=shift(cur,k);render()}
+function go(t){tab=t;render()}
+
+function render(){
+ $('#ml').textContent=MN[+cur.slice(5)-1]+' '+cur.slice(0,4);
+ $('#nv').innerHTML=[['home','হোম'],['led','খাতা'],['ten','ভাড়াটিয়া'],['bak','ব্যাকআপ']].map(a=>`<button class="${tab===a[0]?'on':''}" onclick="go('${a[0]}')">${a[1]}</button>`).join('');
+ $('#v').innerHTML={home,led,ten,bak}[tab]();
+ window.scrollTo(0,0);
+}
+
+function home(){
+ const L=ledger(),before=L.filter(x=>x.date.slice(0,7)<cur),upto=L.filter(x=>x.date.slice(0,7)<=cur);
+ const open=before.length?before[before.length-1].bal:0,close=upto.length?upto[upto.length-1].bal:0;
+ const mt=S.tx.filter(x=>x.date.slice(0,7)===cur),ins=mt.filter(x=>x.type==='in'),outs=mt.filter(x=>x.type==='out');
+ const exp=S.tenants.filter(t=>mi(t.start)<=mi(cur)).reduce((a,t)=>a+t.rent,0);
+ const rentIn=sum(ins.filter(x=>x.tid)),due=S.tenants.reduce((a,t)=>a+Math.max(0,tdue(t,cur)),0);
+ const by={};outs.forEach(x=>by[x.cat]=(by[x.cat]||0)+x.amt);
+ const cats=Object.keys(by).sort((a,b)=>by[b]-by[a]).map(k=>`<div class="kv"><span>${esc(k)}</span><b class="out">${money(by[k])}</b></div>`).join('');
+ return `<div class="card big"><small>মাস শেষে হাতে আছে</small><div class="v">${money(close)}</div></div>
+ <div class="grid"><div><small>আগের জের</small><b>${money(open)}</b></div><div><small>জমা</small><b class="in">${money(sum(ins))}</b></div><div><small>খরচ</small><b class="out">${money(sum(outs))}</b></div></div>
+ <h2>ভাড়ার হিসাব</h2><div class="card"><div class="kv"><span>এ মাসের মোট ভাড়া</span><b>${money(exp)}</b></div><div class="kv"><span>এ মাসে আদায়</span><b class="in">${money(rentIn)}</b></div><div class="kv"><span>মোট বাকি (সব মাস মিলিয়ে)</span><b class="${due?'warn':''}">${money(due)}</b></div></div>
+ <h2>খরচের ভাগ</h2><div class="card">${cats||'<div class="empty">এ মাসে কোনো খরচ নেই</div>'}</div>`;
+}
+
+function led(){
+ const L=ledger(),before=L.filter(x=>x.date.slice(0,7)<cur),open=before.length?before[before.length-1].bal:0;
+ const rows=L.filter(x=>x.date.slice(0,7)===cur);
+ if(!rows.length)return `<div class="led"><div class="row open"><span>আগের জের</span><span style="margin-left:auto">${money(open)}</span></div></div><div class="empty">এ মাসে কোনো এন্ট্রি নেই। নিচের + বাটনে চাপ দিন।</div>`;
+ const html=rows.map(x=>{const i=x.type==='in';return `<button class="row" onclick="form('${x.id}')"><div class="d"><b>${+x.date.slice(8)}</b>${MN[+x.date.slice(5,7)-1].slice(0,3)}</div><div class="m"><span>${esc(i?tname(x.tid):x.cat)}</span>${x.note?`<small>${esc(x.note)}</small>`:''}</div><div class="a"><b class="${i?'in':'out'}">${i?'+':'−'} ${num(x.amt)}</b><small>${num(x.bal)}</small></div></button>`}).join('');
+ return `<div class="led"><div class="row open"><span>আগের জের</span><span style="margin-left:auto">${money(open)}</span></div>${html}<div class="row open"><span>মাস শেষে ব্যালেন্স</span><span style="margin-left:auto">${money(rows[rows.length-1].bal)}</span></div></div>`;
+}
+
+function ten(){
+ const list=S.tenants.map(t=>{const paid=sum(S.tx.filter(x=>x.tid===t.id&&x.date.slice(0,7)===cur)),d=tdue(t,cur);
+  const st=mi(cur)<mi(t.start)?'<span class="warn">এখনো শুরু হয়নি</span>':d>0?`<b class="warn">বাকি ${money(d)}</b>`:d<0?`<b class="in">অগ্রিম ${money(-d)}</b>`:'<b class="in">পরিশোধিত</b>';
+  return `<div class="card t"><div class="top"><div><b>${esc(t.name)}</b><small>${esc(t.flat||'')} · ভাড়া ${money(t.rent)}</small></div><div style="text-align:right">${st}<small>এ মাসে দিয়েছে ${money(paid)}</small></div></div><div class="btns"><button class="btn" onclick="form(null,'in','${t.id}')">ভাড়া নিলাম</button><button class="btn s" onclick="tform('${t.id}')">এডিট</button></div></div>`}).join('');
+ return (list||'<div class="empty">কোনো ভাড়াটিয়া নেই। নিচের বাটনে চাপ দিয়ে যোগ করুন।</div>')+`<button class="btn" style="width:100%" onclick="tform()">+ নতুন ভাড়াটিয়া</button>`;
+}
+
+function bak(){return `<div class="card"><h2>ব্যাকআপ</h2><small style="color:var(--mu)">ফোন বদলালে বা অ্যাপ মুছলে ডেটা চলে যায়। মাঝে মাঝে ব্যাকআপ নিয়ে WhatsApp বা নোটে সেভ করে রাখুন।</small><label>ব্যাকআপ লেখা</label><textarea id="bk"></textarea><div class="acts"><button class="btn" onclick="mk()">ব্যাকআপ তৈরি ও কপি</button><button class="btn s" onclick="rs()">রিস্টোর</button></div></div><div class="card"><button class="btn r" style="width:100%" onclick="wipe()">সব ডেটা মুছুন</button></div>`}
+function mk(){const t=JSON.stringify(S);$('#bk').value=t;try{navigator.clipboard.writeText(t).then(()=>alert('কপি হয়েছে'),()=>{$('#bk').select()})}catch(e){$('#bk').select()}}
+function rs(){try{const d=JSON.parse($('#bk').value);if(!Array.isArray(d.tenants)||!Array.isArray(d.tx))throw 0;if(!confirm('বর্তমান ডেটা বদলে যাবে। চালিয়ে যাবেন?'))return;S=d;save();render()}catch(e){alert('ব্যাকআপ লেখাটি ঠিক নেই। পুরো লেখা পেস্ট করুন।')}}
+function wipe(){if(confirm('সব ডেটা মুছে যাবে। নিশ্চিত?')){S={tenants:[],tx:[]};save();render()}}
+
+function openM(h){$('#sh').innerHTML=h;$('#modal').classList.add('on')}
+function closeM(){$('#modal').classList.remove('on')}
+
+function form(id,type,tid){
+ const e=id?S.tx.find(x=>x.id===id):null;type=e?e.type:(type||'in');
+ const d=e||{date:today().slice(0,7)===cur?today():cur+'-01',amt:'',note:'',cat:CATS[0],tid:tid||''};
+ const sel=type==='in'?`<label>কার কাছ থেকে</label><select id="fs">${S.tenants.map(t=>`<option value="${t.id}" ${d.tid===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}<option value="" ${!d.tid?'selected':''}>অন্যান্য জমা</option></select>`:`<label>খরচের খাত</label><select id="fs">${CATS.map(c=>`<option ${d.cat===c?'selected':''}>${c}</option>`).join('')}</select>`;
+ openM(`<h3>${e?'এন্ট্রি এডিট':'নতুন এন্ট্রি'}</h3>${e?'':`<div class="seg"><button class="i ${type==='in'?'on':''}" onclick="form(null,'in')">জমা (ভাড়া)</button><button class="o ${type==='out'?'on':''}" onclick="form(null,'out')">খরচ</button></div>`}${sel}<label>টাকা</label><input id="fa" type="number" inputmode="decimal" value="${d.amt}" placeholder="0"><label>তারিখ</label><input id="fd" type="date" value="${d.date}"><label>নোট</label><input id="fn" value="${esc(d.note)}" placeholder="যেমন: আংশিক দিয়েছে, বাকি ৫০০"><div class="acts">${e?`<button class="btn r" onclick="delTx('${id}')">মুছুন</button>`:''}<button class="btn s" onclick="closeM()">বাতিল</button><button class="btn" onclick="saveTx('${id||''}','${type}')">সেভ</button></div>`);
+}
+function saveTx(id,type){
+ const amt=parseFloat($('#fa').value);if(!(amt>0)){alert('টাকার পরিমাণ লিখুন');return}
+ const date=$('#fd').value||today(),sv=$('#fs').value,o={type,amt,date,note:$('#fn').value.trim()};
+ if(type==='in')o.tid=sv;else o.cat=sv;
+ if(id)Object.assign(S.tx.find(x=>x.id===id),o);else S.tx.push(Object.assign({id:uid()},o));
+ cur=date.slice(0,7);save();closeM();render();
+}
+function delTx(id){if(confirm('এই এন্ট্রি মুছবেন?')){S.tx=S.tx.filter(x=>x.id!==id);save();closeM();render()}}
+
+function tform(id){
+ const t=id?S.tenants.find(x=>x.id===id):{name:'',flat:'',rent:'',start:cur};
+ openM(`<h3>${id?'ভাড়াটিয়া এডিট':'নতুন ভাড়াটিয়া'}</h3><label>নাম</label><input id="tn" value="${esc(t.name)}"><label>ফ্ল্যাট / রুম</label><input id="tf" value="${esc(t.flat)}" placeholder="যেমন: ২য় তলা"><label>মাসিক ভাড়া</label><input id="tr" type="number" inputmode="decimal" value="${t.rent}"><label>ভাড়া শুরুর মাস</label><input id="ts" type="month" value="${t.start}"><div class="acts">${id?`<button class="btn r" onclick="delT('${id}')">মুছুন</button>`:''}<button class="btn s" onclick="closeM()">বাতিল</button><button class="btn" onclick="saveT('${id||''}')">সেভ</button></div>`);
+}
+function saveT(id){
+ const name=$('#tn').value.trim(),rent=parseFloat($('#tr').value);
+ if(!name||!(rent>0)){alert('নাম ও ভাড়ার পরিমাণ লিখুন');return}
+ const o={name,flat:$('#tf').value.trim(),rent,start:$('#ts').value||cur};
+ if(id)Object.assign(S.tenants.find(x=>x.id===id),o);else S.tenants.push(Object.assign({id:uid()},o));
+ save();closeM();render();
+}
+function delT(id){if(confirm('ভাড়াটিয়া মুছবেন? আগের জমার এন্ট্রি থেকে যাবে।')){S.tenants=S.tenants.filter(x=>x.id!==id);save();closeM();render()}}
+render();
+</script>
+</body>
+</html>
